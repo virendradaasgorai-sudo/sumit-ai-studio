@@ -1,0 +1,312 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SUMIT AI STUDIO</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #080b16;
+  color: white;
+  min-height: 100vh;
+}
+
+header {
+  height: 75px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6%;
+  border-bottom: 1px solid #242943;
+  background: #0d1120;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: bold;
+  color: #a78bfa;
+}
+
+.logo span {
+  color: white;
+}
+
+nav a {
+  color: #c5c9d8;
+  text-decoration: none;
+  margin-left: 22px;
+  font-size: 14px;
+}
+
+.hero {
+  text-align: center;
+  padding: 65px 15px 35px;
+}
+
+.hero h1 {
+  font-size: clamp(30px, 5vw, 48px);
+  margin-bottom: 15px;
+}
+
+.hero h1 span {
+  color: #a78bfa;
+}
+
+.hero p {
+  color: #a4abc2;
+  line-height: 1.7;
+}
+
+.container {
+  width: 90%;
+  max-width: 850px;
+  margin: 15px auto 60px;
+  padding: 28px;
+  background: #11182b;
+  border: 1px solid #303956;
+  border-radius: 18px;
+}
+
+.tabs {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.tab {
+  flex: 1;
+  padding: 13px;
+  border: 1px solid #38415d;
+  border-radius: 10px;
+  background: #1a2238;
+  color: white;
+  cursor: pointer;
+}
+
+.tab.active {
+  background: #7147df;
+  border-color: #a78bfa;
+}
+
+label {
+  display: block;
+  margin: 19px 0 10px;
+  font-weight: bold;
+}
+
+textarea, select, input {
+  width: 100%;
+  background: #090e1d;
+  color: white;
+  border: 1px solid #39435f;
+  border-radius: 10px;
+  padding: 14px;
+  outline: none;
+  font-size: 15px;
+}
+
+textarea {
+  height: 125px;
+  resize: vertical;
+}
+
+textarea:focus, select:focus {
+  border-color: #a78bfa;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.upload {
+  display: block;
+  padding: 22px;
+  border: 2px dashed #505c83;
+  border-radius: 12px;
+  text-align: center;
+  color: #c5b5ff;
+  cursor: pointer;
+}
+
+.upload input {
+  margin-top: 12px;
+  border: none;
+}
+
+.generate {
+  width: 100%;
+  margin-top: 27px;
+  padding: 17px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #7446ed, #a14cf5);
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.generate:hover {
+  opacity: .88;
+}
+
+#status {
+  margin-top: 20px;
+  color: #c4b5fd;
+  text-align: center;
+  line-height: 1.7;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #79829d;
+  border-top: 1px solid #242943;
+}
+
+@media(max-width:600px) {
+  nav { display: none; }
+  .options { grid-template-columns: 1fr; }
+  .container { padding: 18px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">SUMIT <span>AI STUDIO</span></div>
+  <nav>
+    <a href="#">Home</a>
+    <a href="#">AI Video</a>
+    <a href="#">My Projects</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Create Videos With <span>AI Magic</span></h1>
+  <p>Turn your imagination into cinematic videos.<br>
+  Create amazing videos with SUMIT AI STUDIO.</p>
+</section>
+
+<main class="container">
+
+  <div class="tabs">
+    <button class="tab active" id="textTab" onclick="setMode('text')">
+      Text to Video
+    </button>
+    <button class="tab" id="imageTab" onclick="setMode('image')">
+      Image to Video
+    </button>
+  </div>
+
+  <label>Describe Your Video</label>
+  <textarea id="prompt" placeholder="Describe your dream video... Example: A beautiful Indian village at sunset, cinematic camera movement, realistic details..."></textarea>
+
+  <div id="imageUpload" style="display:none">
+    <label>Upload Your Image</label>
+    <label class="upload">
+      Choose an Image
+      <input type="file" id="imageFile" accept="image/*">
+    </label>
+  </div>
+
+  <div class="options">
+
+    <div>
+      <label>Video Duration</label>
+      <select id="duration">
+        <option value="5">5 Seconds</option>
+        <option value="10">10 Seconds</option>
+        <option value="30">30 Seconds</option>
+        <option value="60">1 Minute</option>
+        <option value="300">5 Minutes</option>
+        <option value="600">10 Minutes</option>
+      </select>
+    </div>
+
+    <div>
+      <label>Aspect Ratio</label>
+      <select id="ratio">
+        <option>16:9 Landscape</option>
+        <option>9:16 Portrait</option>
+        <option>1:1 Square</option>
+      </select>
+    </div>
+
+    <div>
+      <label>Quality</label>
+      <select id="quality">
+        <option>720p HD</option>
+        <option>1080p Full HD</option>
+        <option>4K Ultra HD</option>
+      </select>
+    </div>
+
+  </div>
+
+  <button class="generate" onclick="generateVideo()">
+    ✨ Generate AI Video
+  </button>
+
+  <div id="status">
+    Your creative journey starts here!
+  </div>
+
+</main>
+
+<footer>
+  © 2026 SUMIT AI STUDIO | Create Without Limits
+</footer>
+
+<script>
+let mode = "text";
+
+function setMode(newMode) {
+  mode = newMode;
+
+  document.getElementById("textTab").classList.toggle(
+    "active", mode === "text"
+  );
+
+  document.getElementById("imageTab").classList.toggle(
+    "active", mode === "image"
+  );
+
+  document.getElementById("imageUpload").style.display =
+    mode === "image" ? "block" : "none";
+}
+
+function generateVideo() {
+  const prompt = document.getElementById("prompt").value.trim();
+  const image = document.getElementById("imageFile").files[0];
+  const status = document.getElementById("status");
+
+  if (!prompt) {
+    status.textContent = "Please enter your video description first!";
+    return;
+  }
+
+  if (mode === "image" && !image) {
+    status.textContent = "Please upload an image first!";
+    return;
+  }
+
+  status.textContent =
+    "Your settings are ready! AI video generation API is not connected yet. We will connect the real AI video engine in the next steps.";
+}
+</script>
+
+</body>
+</html>
