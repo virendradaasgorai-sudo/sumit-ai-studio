@@ -309,4 +309,115 @@ function generateVideo() {
 </script>
 
 </body>
+<!-- MY PROJECTS FEATURE -->
+<section id="myProjects" style="width:90%;max-width:850px;margin:30px auto 60px;padding:25px;background:#11182b;border:1px solid #303956;border-radius:18px;">
+  <h2 style="color:#a78bfa;margin-bottom:12px;">📁 My Projects</h2>
+  <p style="color:#a4abc2;margin-bottom:18px;">Save and manage your video ideas.</p>
+
+  <button onclick="saveMyProject()" style="width:100%;padding:14px;background:#7147df;color:white;border:0;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer;">
+    💾 Save Current Project
+  </button>
+
+  <div id="projectMessage" style="margin:15px 0;color:#c4b5fd;"></div>
+  <div id="projectList"></div>
+</section>
+
+<script>
+function getMyProjects() {
+  try {
+    return JSON.parse(localStorage.getItem("sumitAIProjects") || "[]");
+  } catch (error) {
+    return [];
+  }
+}
+
+function saveMyProject() {
+  const prompt = document.getElementById("prompt").value.trim();
+  const message = document.getElementById("projectMessage");
+
+  if (!prompt) {
+    message.textContent = "पहले अपना video prompt लिखो!";
+    return;
+  }
+
+  const projects = getMyProjects();
+
+  projects.unshift({
+    id: Date.now(),
+    prompt: prompt,
+    mode: mode,
+    duration: document.getElementById("duration").value,
+    ratio: document.getElementById("ratio").value,
+    quality: document.getElementById("quality").value,
+    date: new Date().toLocaleString()
+  });
+
+  try {
+    localStorage.setItem("sumitAIProjects", JSON.stringify(projects));
+    message.textContent = "✅ Project successfully saved!";
+    showMyProjects();
+  } catch (error) {
+    message.textContent = "Storage full. कुछ पुराने projects हटाओ।";
+  }
+}
+
+function showMyProjects() {
+  const list = document.getElementById("projectList");
+  const projects = getMyProjects();
+
+  if (!projects.length) {
+    list.innerHTML = '<p style="color:#a4abc2;padding:15px 0;">No projects saved yet.</p>';
+    return;
+  }
+
+  list.innerHTML = projects.map(project => `
+    <div style="background:#090e1d;border:1px solid #39435f;border-radius:12px;padding:16px;margin-top:14px;">
+      <p style="color:white;font-weight:bold;overflow-wrap:anywhere;">${escapeProjectText(project.prompt)}</p>
+      <p style="color:#a4abc2;font-size:13px;margin-top:10px;">
+        ${escapeProjectText(project.mode)} • ${escapeProjectText(project.duration)} sec •
+        ${escapeProjectText(project.ratio)} • ${escapeProjectText(project.quality)}
+      </p>
+      <p style="color:#79829d;font-size:12px;margin-top:7px;">${escapeProjectText(project.date)}</p>
+      <button onclick="loadMyProject(${project.id})" style="margin-top:12px;padding:9px 14px;background:#7147df;color:white;border:0;border-radius:7px;cursor:pointer;">Load</button>
+      <button onclick="deleteMyProject(${project.id})" style="margin-top:12px;margin-left:8px;padding:9px 14px;background:#9f3030;color:white;border:0;border-radius:7px;cursor:pointer;">Delete</button>
+    </div>
+  `).join("");
+}
+
+function escapeProjectText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
+function loadMyProject(id) {
+  const project = getMyProjects().find(item => item.id === id);
+  if (!project) return;
+
+  document.getElementById("prompt").value = project.prompt;
+  document.getElementById("duration").value = project.duration;
+  document.getElementById("ratio").value = project.ratio;
+  document.getElementById("quality").value = project.quality;
+  setMode(project.mode);
+
+  document.getElementById("projectMessage").textContent =
+    "✅ Project loaded into the video editor!";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function deleteMyProject(id) {
+  const projects = getMyProjects().filter(item => item.id !== id);
+  localStorage.setItem("sumitAIProjects", JSON.stringify(projects));
+  showMyProjects();
+  document.getElementById("projectMessage").textContent = "Project deleted.";
+}
+
+showMyProjects();
+</script>
+
 </html>
+
